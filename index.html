@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f8f4">
+<title>AprendeEscrito — aprender com calma</title>
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+</script>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="#">
+<span class="brand-mark">a+</span>
+<span>Aprende<span class="brand-accent">Escrito</span>
+<small>Aprender com calma</small>
+</span>
+</a>
+<nav>
+<button class="nav-btn active" data-view="learn">Aprender</button>
+<button class="nav-btn" data-view="account">Minha conta</button>
+<button class="nav-btn" data-view="admin">Administração</button>
+</nav>
+<button id="auth-button" class="outline">Entrar</button>
+</header>
+<main>
+<section id="learn-view" class="view">
+<div class="welcome">
+<div>
+<span class="eyebrow">SEU MOMENTO DE APRENDER</span>
+<h1>Um passo de cada vez.</h1>
+<p>Escute com atenção e escreva no seu ritmo.</p>
+</div>
+<div class="streak">🌱 <span>
+<b id="learned-count">0</b>
+<small>palavras aprendidas</small>
+</span>
+</div>
+</div>
+<div class="lesson-card">
+<div class="lesson-meta">
+<span id="level-label">NÍVEL 1 · COMEÇO</span>
+<span id="step-label">Palavra 1</span>
+</div>
+<div class="progress-track">
+<div id="progress-bar" class="progress-bar">
+</div>
+</div>
+<div class="prompt">
+<div class="sound-icon">♫</div>
+<h2>Ouça a palavra e escreva<br>o que você ouviu</h2>
+<button id="play-audio" class="play-button">
+<span>▶</span> Ouvir palavra</button>
+<button id="replay" class="replay">↻ Ouvir novamente</button>
+<label class="voice-label" for="voice-choice">Voz da leitura</label>
+<select id="voice-choice" class="voice-choice" aria-label="Escolher a voz para leitura"><option value="">Voz padrão do aparelho</option></select>
+</div>
+<form id="answer-form">
+<label for="answer">Sua resposta</label>
+<input id="answer" autocomplete="off" autocapitalize="sentences" placeholder="Digite a palavra aqui" required>
+<div id="feedback" class="feedback" aria-live="polite">
+</div>
+<button id="check-button" class="primary" type="submit">Conferir resposta</button>
+<button id="retry-button" class="outline hidden" type="button">Tentar corrigir</button>
+<button id="show-answer-button" class="outline hidden" type="button">Mostrar palavra correta</button>
+<button id="next-button" class="primary hidden" type="button">Continuar →</button>
+</form>
+<div class="lesson-foot">💛 <span>Você pode ouvir quantas vezes quiser.</span>
+</div>
+</div>
+<p class="bottom-note">Não tenha pressa. Aprender também é praticar. 🌼</p>
+</section>
+<section id="account-view" class="view hidden">
+<div class="page-heading">
+<span class="eyebrow">SEU ESPAÇO</span>
+<h1>Minha conta</h1>
+<p>Entre para guardar seu progresso e continuar depois.</p>
+</div>
+<div class="panel auth-panel" id="account-panel">
+<label for="email">Seu e-mail</label>
+<input id="email" type="email" placeholder="voce@exemplo.com">
+<label for="password">Senha</label>
+<input id="password" type="password" placeholder="Mínimo de 6 caracteres">
+<div class="button-row">
+<button id="signin" class="primary">Entrar</button>
+<button id="signup" class="outline">Criar minha conta</button>
+</div>
+<p id="auth-message" class="muted">
+</p>
+</div>
+<div id="profile-panel" class="panel hidden">
+</div>
+</section>
+<section id="admin-view" class="view hidden">
+<div class="page-heading">
+<span class="eyebrow">ÁREA RESTRITA</span>
+<h1>Painel administrativo</h1>
+<p>Gerencie palavras, áudios e acompanhe os alunos.</p>
+</div>
+<div id="admin-gate" class="panel">
+<h2>Entre com uma conta administradora</h2>
+<p>O acesso administrativo depende da função definida no perfil do Supabase.</p>
+<button class="primary" data-goto="account">Ir para entrar</button>
+</div>
+<div id="admin-content" class="hidden">
+<div class="stats-grid">
+<div class="stat panel">
+<b id="stat-words">0</b>
+<span>palavras</span>
+</div>
+<div class="stat panel">
+<b id="stat-students">0</b>
+<span>alunos</span>
+</div>
+<div class="stat panel">
+<b id="stat-attempts">0</b>
+<span>tentativas</span>
+</div>
+</div>
+<div class="panel admin-editor">
+<h2 id="editor-title">Adicionar palavra</h2>
+<form id="word-form">
+<input id="word-id" type="hidden">
+<div class="form-grid">
+<label>Palavra<input id="word-text" required placeholder="Ex.: amizade">
+</label>
+<label>Nível<select id="word-level">
+<option value="1">1 · Começo</option>
+<option value="2">2 · Novas palavras</option>
+<option value="3">3 · Mais desafios</option>
+<option value="4">4 · Avançando</option>
+<option value="5">5 · Confiança</option>
+</select>
+</label>
+<label class="full">Dica ou explicação<input id="word-hint" placeholder="Uma frase curta para ajudar">
+</label>
+<label class="full">Áudio da palavra (MP3, WAV ou OGG)<input id="word-audio" type="file" accept="audio/*">
+</label>
+</div>
+<div class="button-row">
+<button class="primary" type="submit">Salvar palavra</button>
+<button id="cancel-edit" type="button" class="outline hidden">Cancelar edição</button>
+</div>
+</form>
+<p id="admin-message" class="muted">
+</p>
+</div>
+<div class="panel">
+<h2>Palavras cadastradas</h2>
+<div id="word-list" class="word-list">
+</div>
+</div>
+<div class="panel">
+<h2>Alunos e progresso</h2>
+<div id="student-list" class="table-wrap">
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer>AprendeEscrito <span>Feito para aprender no seu tempo.</span>
+</footer>
+<script type="module" src="assets/js/main.js">
+</script>
+</body>
+</html>
