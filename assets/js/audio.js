@@ -2,6 +2,8 @@ import { $ } from "./config.js";
 
 const voicePicker = $("#voice-choice");
 let availableVoices = [];
+let activeAudio = null;
+let stopTimer = null;
 
 function voiceQuality(voice) {
   const name = voice.name.toLowerCase();
@@ -13,6 +15,7 @@ function voiceQuality(voice) {
 }
 
 function refreshVoicePicker() {
+  if (!voicePicker || !("speechSynthesis" in window)) return;
   const savedVoice = voicePicker.value;
   availableVoices = window.speechSynthesis
     .getVoices()
@@ -37,28 +40,97 @@ if ("speechSynthesis" in window) {
   window.speechSynthesis.addEventListener("voiceschanged", refreshVoicePicker);
 }
 
-export function playWord(word) {
+function clearStopTimer() {
+  if (stopTimer) {
+    window.clearTimeout(stopTimer);
+    stopTimer = null;
+  }
+}
+
+export function stopPlayback() {
+  clearStopTimer();
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio.currentTime = 0;
+    activeAudio = null;
+  }
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+export function playWord(word, { rate = 0.84, onStart, onEnd } = {}) {
+  if (!word) return;
+  stopPlayback();
+
+  let ended = false;
+  const finish = () => {
+    if (ended) return;
+    ended = true;
+    clearStopTimer();
+    if (onEnd) onEnd();
+  };
+
   if (word.audio_url) {
     const audio = new Audio(word.audio_url);
-    audio.play().catch(() => speakWord(word.text));
+    audio.playbackRate = rate < 0.75 ? 0.78 : 1;
+    activeAudio = audio;
+    audio.addEventListener("playing", () => {
+      if (onStart) onStart();
+    });
+    audio.addEventListener("ended", () => {
+      activeAudio = null;
+      finish();
+    });
+    audio.addEventListener("error", () => {
+      activeAudio = null;
+      speakWord(word.text, { rate, onStart, onEnd: finish });
+    });
+    if (onStart) onStart();
+    audio.play().catch(() => {
+      activeAudio = null;
+      speakWord(word.text, { rate, onStart, onEnd: finish });
+    });
     return;
   }
 
-  speakWord(word.text);
+  speakWord(word.text, { rate, onStart, onEnd: finish });
 }
 
-function speakWord(text) {
+function speakWord(text, { rate = 0.84, onStart, onEnd } = {}) {
   if (!("speechSynthesis" in window)) {
-    $("#feedback").textContent =
-      "O áudio não está disponível neste navegador. Você pode continuar tentando.";
+    const feedback = $("#feedback");
+    if (feedback) {
+      feedback.textContent =
+        "O áudio não está disponível neste navegador. Você pode continuar tentando.";
+    }
+    if (onEnd) onEnd();
     return;
   }
 
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "pt-BR";
-  utterance.rate = 0.82;
-  const selectedIndex = Number(voicePicker.value);
+  utterance.rate = rate;
+  const selectedIndex = Number(voicePicker?.value);
   utterance.voice = availableVoices[selectedIndex] || availableVoices[0] || null;
+
+  utterance.onstart = () => {
+    if (onStart) onStart();
+  };
+  utterance.onend = () => {
+    if (onEnd) onEnd();
+  };
+  utterance.onerror = () => {
+    if (onEnd) onEnd();
+  };
+
+  if (onStart) onStart();
+  // Garante que a animação de fala sempre encerre mesmo se o navegador mobile não disparar onend.
+  clearStopTimer();
+  stopTimer = window.setTimeout(() => {
+    if (onEnd) onEnd();
+  }, Math.max(2200, text.length * 420));
+
   window.speechSynthesis.speak(utterance);
 }

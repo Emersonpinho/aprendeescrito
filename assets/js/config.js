@@ -1,6 +1,6 @@
 // Configure these values with the public API credentials from your Supabase project.
-export const SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
-export const SUPABASE_ANON_KEY = "SUA_CHAVE_ANON_PUBLICA";
+export const SUPABASE_URL = "https://mylygnuivknmyilbuuxa.supabase.co";
+export const SUPABASE_ANON_KEY = "sb_publishable_q-s6eUZoyk9S7ph3ECxd7g_U9iqGXQ2";
 
 const configured =
   SUPABASE_URL.includes(".supabase.co") &&
@@ -40,3 +40,5 @@ export function readLocalProgress() {
 export function writeLocalProgress(progress) {
   localStorage.setItem("aprendeescrito_progress", JSON.stringify(progress));
 }
+
+

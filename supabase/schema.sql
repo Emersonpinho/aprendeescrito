@@ -4,9 +4,12 @@ create extension if not exists pgcrypto;
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null default 'Aluno',
+  email text,
   role text not null default 'student' check (role in ('student', 'admin')),
   created_at timestamptz not null default now()
 );
+
+alter table public.profiles add column if not exists email text;
 
 create table if not exists public.words (
   id uuid primary key default gen_random_uuid(),
@@ -51,13 +54,55 @@ returns trigger
 language plpgsql security definer set search_path = public
 as $$
 begin
-  insert into public.profiles (id, display_name)
+  insert into public.profiles (id, display_name, email)
   values (
     new.id,
-    coalesce(new.raw_user_meta_data->>'display_name', split_part(new.email, '@', 1))
-  );
+    coalesce(new.raw_user_meta_data->>'display_name', split_part(new.email, '@', 1)),
+    new.email
+  )
+  on conflict (id) do update set
+    email = excluded.email;
   return new;
 end;
+$$;
+
+update public.profiles p
+set email = u.email
+from auth.users u
+where u.id = p.id and (p.email is null or p.email = '');
+
+create or replace function public.get_admin_students()
+returns table (
+  id uuid,
+  display_name text,
+  email text,
+  role text,
+  created_at timestamptz,
+  words_practiced bigint,
+  words_learned bigint,
+  total_attempts bigint,
+  total_correct bigint,
+  last_activity timestamptz
+)
+language sql stable security definer set search_path = public
+as $$
+  select
+    p.id,
+    p.display_name,
+    coalesce(nullif(p.email, ''), u.email) as email,
+    p.role,
+    p.created_at,
+    count(pr.word_id) as words_practiced,
+    count(pr.word_id) filter (where pr.correct_count > 0) as words_learned,
+    coalesce(sum(pr.attempts), 0) as total_attempts,
+    coalesce(sum(pr.correct_count), 0) as total_correct,
+    max(pr.last_seen) as last_activity
+  from public.profiles p
+  left join auth.users u on u.id = p.id
+  left join public.progress pr on pr.user_id = p.id
+  where public.is_admin() and p.role = 'student'
+  group by p.id, p.display_name, p.email, u.email, p.role, p.created_at
+  order by words_learned desc, last_activity desc nulls last, p.display_name asc;
 $$;
 
 drop trigger if exists create_profile_after_signup on auth.users;
@@ -93,6 +138,17 @@ begin
 end;
 $$;
 
+grant usage on schema public to anon, authenticated;
+
+grant select on table public.words to anon, authenticated;
+grant insert, update, delete on table public.words to authenticated;
+
+grant select, insert, update on table public.profiles to authenticated;
+grant select, insert, update on table public.progress to authenticated;
+grant select, insert on table public.activity_logs to authenticated;
+
+grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.get_admin_students() to authenticated;
 grant execute on function public.record_attempt(uuid, text, boolean)
 to authenticated;
 

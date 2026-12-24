@@ -26,11 +26,21 @@
 </header>
 <main>
 <section id="learn-view" class="view">
-<div class="welcome">
+<div id="levels-screen">
+<div class="welcome tutor-welcome">
+<div class="tutor-welcome-main">
+<div class="welcome-avatar-ring">
+<img class="welcome-avatar" src="assets/images/professor.png" alt="Professor amigável do AprendeEscrito">
+</div>
 <div>
 <span class="eyebrow">SEU MOMENTO DE APRENDER</span>
-<h1>Um passo de cada vez.</h1>
-<p>Escute com atenção e escreva no seu ritmo.</p>
+<h1>Olá! Vamos aprender juntos?</h1>
+<p>Escolha um nível abaixo. Você avança ao completar cada fase ou pode pular para outro nível quando quiser.</p>
+<div class="welcome-actions">
+<button id="continue-level-btn" class="primary hidden" type="button">Continuar nível →</button>
+<span id="overall-levels-done" class="levels-pill">0 de 5 níveis completos</span>
+</div>
+</div>
 </div>
 <div class="streak">🌱 <span>
 <b id="learned-count">0</b>
@@ -38,38 +48,95 @@
 </span>
 </div>
 </div>
-<div class="lesson-card">
+
+<div class="levels-heading">
+<h2>Escolha seu nível</h2>
+<span class="muted">Toque em um cartão colorido para começar</span>
+</div>
+<div id="levels-grid" class="levels-grid"></div>
+<p class="bottom-note">Não tenha pressa. Aprender também é praticar. 🌼</p>
+</div>
+
+<div id="lesson-screen" class="hidden">
+<div class="lesson-topbar">
+<button id="back-to-levels" class="outline back-levels-btn" type="button">← Níveis</button>
+<label class="jump-label">
+<span>Trocar nível</span>
+<select id="level-jump-select" aria-label="Pular para outro nível"></select>
+</label>
+</div>
+
+<div id="lesson-card" class="lesson-card theme-level-1">
 <div class="lesson-meta">
 <span id="level-label">NÍVEL 1 · COMEÇO</span>
+<span id="level-learned-pill" class="level-learned-pill">0 / 0 aprendidas</span>
 <span id="step-label">Palavra 1</span>
 </div>
-<div class="progress-track">
-<div id="progress-bar" class="progress-bar">
+<div class="progress-track level-progress-track">
+<div id="progress-bar" class="progress-bar"></div>
+</div>
+
+<div id="tutor-stage" class="tutor-stage">
+<div class="tutor-portrait-wrap">
+<div class="sound-waves" aria-hidden="true">
+<span></span><span></span><span></span>
+</div>
+<img id="tutor-avatar" class="tutor-avatar" src="assets/images/professor.png" alt="Professor falando a palavra">
+</div>
+<div class="speech-bubble" aria-live="polite">
+<p id="tutor-speech-text">Clique em <strong>Ouvir palavra</strong> e escreva o que eu disser!</p>
+<div class="speaking-dots" aria-hidden="true">
+<span></span><span></span><span></span>
 </div>
 </div>
-<div class="prompt">
-<div class="sound-icon">♫</div>
-<h2>Ouça a palavra e escreva<br>o que você ouviu</h2>
-<button id="play-audio" class="play-button">
+</div>
+
+<div class="prompt lesson-audio-controls">
+<div class="audio-buttons">
+<button id="play-audio" class="play-button" type="button">
 <span>▶</span> Ouvir palavra</button>
-<button id="replay" class="replay">↻ Ouvir novamente</button>
+<button id="play-slow" class="slow-button" type="button">
+<span>🐢</span> Ouvir devagar</button>
+</div>
+<details class="voice-settings">
+<summary>Trocar voz da leitura</summary>
 <label class="voice-label" for="voice-choice">Voz da leitura</label>
 <select id="voice-choice" class="voice-choice" aria-label="Escolher a voz para leitura"><option value="">Voz padrão do aparelho</option></select>
+</details>
 </div>
+
 <form id="answer-form">
 <label for="answer">Sua resposta</label>
-<input id="answer" autocomplete="off" autocapitalize="sentences" placeholder="Digite a palavra aqui" required>
-<div id="feedback" class="feedback" aria-live="polite">
-</div>
+<input id="answer" autocomplete="off" autocapitalize="sentences" placeholder="Digite aqui a palavra que você ouviu" required>
+<div id="feedback" class="feedback" aria-live="polite"></div>
 <button id="check-button" class="primary" type="submit">Conferir resposta</button>
 <button id="retry-button" class="outline hidden" type="button">Tentar corrigir</button>
 <button id="show-answer-button" class="outline hidden" type="button">Mostrar palavra correta</button>
 <button id="next-button" class="primary hidden" type="button">Continuar →</button>
+<button id="skip-word-button" class="skip-word-btn" type="button">Pular esta palavra →</button>
 </form>
-<div class="lesson-foot">💛 <span>Você pode ouvir quantas vezes quiser.</span>
+
+<div class="lesson-foot">💛 <span>Você pode ouvir quantas vezes quiser ou trocar de nível lá em cima.</span></div>
+</div>
+<p class="bottom-note">Cada tentativa é um passo à frente. 🌼</p>
+</div>
+
+<div id="level-complete-screen" class="hidden">
+<div class="lesson-card complete-card">
+<div class="complete-avatar-wrap">
+<img class="complete-avatar" src="assets/images/professor.png" alt="Professor comemorando sua conquista">
+<span class="complete-badge" aria-hidden="true">🏆</span>
+</div>
+<span class="eyebrow">PARABÉNS!</span>
+<h2 id="complete-title">Você completou o Nível 1!</h2>
+<p id="complete-subtitle" class="complete-subtitle">Você aprendeu todas as palavras deste nível.</p>
+<div class="complete-actions">
+<button id="complete-next-level-btn" class="primary" type="button">Ir para o próximo nível →</button>
+<button id="complete-replay-level-btn" class="outline" type="button">Praticar este nível de novo</button>
+<button id="complete-all-levels-btn" class="link-btn" type="button">Ver todos os níveis</button>
 </div>
 </div>
-<p class="bottom-note">Não tenha pressa. Aprender também é praticar. 🌼</p>
+</div>
 </section>
 <section id="account-view" class="view hidden">
 <div class="page-heading">
@@ -78,54 +145,212 @@
 <p>Entre para guardar seu progresso e continuar depois.</p>
 </div>
 <div class="panel auth-panel" id="account-panel">
-<label for="email">Seu e-mail</label>
-<input id="email" type="email" placeholder="voce@exemplo.com">
-<label for="password">Senha</label>
-<input id="password" type="password" placeholder="Mínimo de 6 caracteres">
-<div class="button-row">
-<button id="signin" class="primary">Entrar</button>
-<button id="signup" class="outline">Criar minha conta</button>
+<div class="auth-tabs" role="tablist" aria-label="Opções de acesso">
+<button id="tab-signin" class="auth-tab active" type="button" role="tab" aria-selected="true" aria-controls="auth-form">Entrar</button>
+<button id="tab-signup" class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="auth-form">Criar conta</button>
 </div>
-<p id="auth-message" class="muted">
+<div id="auth-message" class="auth-alert hidden" role="alert" aria-live="polite"></div>
+<form id="auth-form" novalidate>
+<div id="name-field" class="form-field hidden">
+<label for="display-name">Seu nome</label>
+<input id="display-name" name="name" type="text" autocomplete="name" placeholder="Ex.: Maria">
+</div>
+<div class="form-field">
+<label for="email">Seu e-mail</label>
+<input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="voce@exemplo.com">
+</div>
+<div class="form-field">
+<label for="password">Senha</label>
+<div class="password-wrap">
+<input id="password" name="password" type="password" autocomplete="current-password" placeholder="Digite sua senha">
+<button class="password-toggle" type="button" data-toggle-password="password" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+</div>
+<small id="password-hint" class="field-hint hidden">Use pelo menos 6 caracteres.</small>
+</div>
+<div id="confirm-password-field" class="form-field hidden">
+<label for="confirm-password">Confirmar senha</label>
+<div class="password-wrap">
+<input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" placeholder="Digite a senha novamente">
+<button class="password-toggle" type="button" data-toggle-password="confirm-password" aria-label="Mostrar confirmação de senha" aria-pressed="false">Mostrar</button>
+</div>
+</div>
+<button id="auth-submit" class="primary auth-submit" type="submit">Entrar</button>
+</form>
+<p class="auth-switch">
+<span id="auth-switch-text">Ainda não tem conta?</span>
+<button id="auth-switch-btn" class="link-btn" type="button">Criar minha conta</button>
 </p>
 </div>
 <div id="profile-panel" class="panel hidden">
 </div>
 </section>
 <section id="admin-view" class="view hidden">
-<div class="page-heading">
+<div class="page-heading admin-heading">
+<div>
 <span class="eyebrow">ÁREA RESTRITA</span>
 <h1>Painel administrativo</h1>
-<p>Gerencie palavras, áudios e acompanhe os alunos.</p>
+<p>Acompanhe os alunos, consulte o progresso individual e gerencie as palavras.</p>
+</div>
+<button id="admin-refresh" class="outline hidden" type="button">↻ Atualizar dados</button>
 </div>
 <div id="admin-gate" class="panel">
-<h2>Entre com uma conta administradora</h2>
-<p>O acesso administrativo depende da função definida no perfil do Supabase.</p>
-<button class="primary" data-goto="account">Ir para entrar</button>
+<h2 id="admin-gate-title">Entre com uma conta administradora</h2>
+<p id="admin-gate-text">O acesso administrativo depende da função <strong>admin</strong> definida no perfil do Supabase.</p>
+<div class="button-row">
+<button id="admin-gate-btn" class="primary" type="button" data-goto="account">Ir para entrar</button>
+</div>
 </div>
 <div id="admin-content" class="hidden">
-<div class="stats-grid">
-<div class="stat panel">
-<b id="stat-words">0</b>
-<span>palavras</span>
+<div id="admin-status" class="auth-alert hidden" role="alert" aria-live="polite"></div>
+<div class="admin-tabs" role="tablist" aria-label="Seções do painel administrativo">
+<button class="admin-tab active" type="button" role="tab" aria-selected="true" data-admin-tab="overview">Visão geral</button>
+<button class="admin-tab" type="button" role="tab" aria-selected="false" data-admin-tab="students">Alunos</button>
+<button class="admin-tab" type="button" role="tab" aria-selected="false" data-admin-tab="words">Palavras</button>
 </div>
+
+<div id="admin-tab-overview" class="admin-section">
+<div class="stats-grid admin-stats-grid">
 <div class="stat panel">
 <b id="stat-students">0</b>
-<span>alunos</span>
+<span>alunos cadastrados</span>
+</div>
+<div class="stat panel">
+<b id="stat-active-students">0</b>
+<span>ativos (7 dias)</span>
+</div>
+<div class="stat panel">
+<b id="stat-learned-total">0</b>
+<span>palavras aprendidas</span>
 </div>
 <div class="stat panel">
 <b id="stat-attempts">0</b>
+<span>tentativas feitas</span>
+</div>
+<div class="stat panel">
+<b id="stat-accuracy">0%</b>
+<span>taxa de acerto</span>
+</div>
+<div class="stat panel">
+<b id="stat-words">0</b>
+<span>palavras ativas</span>
+</div>
+</div>
+<div class="admin-two-col">
+<div class="panel">
+<div class="panel-head">
+<h2>Destaques dos alunos</h2>
+<button class="link-btn" type="button" data-admin-jump="students">Ver todos →</button>
+</div>
+<div id="overview-top-students" class="mini-list"></div>
+</div>
+<div class="panel">
+<div class="panel-head">
+<h2>Palavras com mais dificuldade</h2>
+<button class="link-btn" type="button" data-admin-jump="words">Gerenciar →</button>
+</div>
+<div id="overview-hard-words" class="mini-list"></div>
+</div>
+</div>
+<div class="panel">
+<h2>Atividade recente</h2>
+<div id="overview-recent-logs" class="table-wrap"></div>
+</div>
+</div>
+
+<div id="admin-tab-students" class="admin-section hidden">
+<div id="students-list-panel" class="panel">
+<div class="panel-head">
+<div>
+<h2>Progresso dos alunos</h2>
+<p id="students-count-label" class="muted">0 alunos encontrados</p>
+</div>
+</div>
+<div class="admin-toolbar">
+<input id="student-search" type="search" placeholder="Buscar por nome ou e-mail (gmail)..." aria-label="Buscar aluno por nome ou e-mail">
+<select id="student-sort" aria-label="Ordenar alunos">
+<option value="learned">Mais palavras aprendidas</option>
+<option value="recent">Atividade mais recente</option>
+<option value="attempts">Mais tentativas</option>
+<option value="accuracy">Maior aproveitamento</option>
+<option value="name">Nome (A–Z)</option>
+</select>
+</div>
+<div id="student-list" class="table-wrap"></div>
+</div>
+
+<div id="student-detail-panel" class="panel hidden">
+<button id="student-back-btn" class="outline back-btn" type="button">← Voltar para todos os alunos</button>
+<div class="student-detail-header">
+<div>
+<span class="profile-meta">Ficha do aluno</span>
+<h2 id="detail-name">Aluno</h2>
+<p id="detail-email" class="profile-email"></p>
+<p id="detail-joined" class="muted"></p>
+</div>
+<div class="detail-completion">
+<strong id="detail-completion-pct">0%</strong>
+<span class="muted">das palavras ativas aprendidas</span>
+<div class="progress-track">
+<div id="detail-progress-bar" class="progress-bar"></div>
+</div>
+</div>
+</div>
+<div class="stats-grid admin-stats-grid detail-stats">
+<div class="stat">
+<b id="detail-learned">0</b>
+<span>palavras aprendidas</span>
+</div>
+<div class="stat">
+<b id="detail-practiced">0</b>
+<span>palavras praticadas</span>
+</div>
+<div class="stat">
+<b id="detail-attempts">0</b>
 <span>tentativas</span>
 </div>
+<div class="stat">
+<b id="detail-correct">0</b>
+<span>acertos</span>
 </div>
+<div class="stat">
+<b id="detail-accuracy">0%</b>
+<span>aproveitamento</span>
+</div>
+<div class="stat">
+<b id="detail-last-seen">—</b>
+<span>última prática</span>
+</div>
+</div>
+<div class="detail-section">
+<div class="panel-head">
+<h3>Progresso por palavra</h3>
+<select id="detail-word-filter" class="compact-select" aria-label="Filtrar progresso do aluno">
+<option value="all">Todas praticadas</option>
+<option value="learned">Aprendidas</option>
+<option value="practicing">Ainda praticando</option>
+<option value="errors">Com mais erros</option>
+</select>
+</div>
+<div id="detail-words-table" class="table-wrap"></div>
+</div>
+<div class="detail-section">
+<h3>Últimas tentativas</h3>
+<div id="detail-logs-table" class="table-wrap"></div>
+</div>
+</div>
+</div>
+
+<div id="admin-tab-words" class="admin-section hidden">
 <div class="panel admin-editor">
-<h2 id="editor-title">Adicionar palavra</h2>
-<form id="word-form">
+<h2 id="editor-title">Cadastrar palavra</h2>
+<form id="word-form" novalidate>
 <input id="word-id" type="hidden">
 <div class="form-grid">
-<label>Palavra<input id="word-text" required placeholder="Ex.: amizade">
+<label>Palavra
+<input id="word-text" required placeholder="Ex.: amizade">
 </label>
-<label>Nível<select id="word-level">
+<label>Nível
+<select id="word-level">
 <option value="1">1 · Começo</option>
 <option value="2">2 · Novas palavras</option>
 <option value="3">3 · Mais desafios</option>
@@ -133,27 +358,54 @@
 <option value="5">5 · Confiança</option>
 </select>
 </label>
-<label class="full">Dica ou explicação<input id="word-hint" placeholder="Uma frase curta para ajudar">
+<label class="full">Dica ou explicação
+<input id="word-hint" placeholder="Uma frase curta para ajudar o aluno">
 </label>
-<label class="full">Áudio da palavra (MP3, WAV ou OGG)<input id="word-audio" type="file" accept="audio/*">
+<label>Áudio da palavra (MP3, WAV ou OGG)
+<input id="word-audio" type="file" accept="audio/*">
+</label>
+<label>Situação
+<select id="word-active">
+<option value="true">Ativa (aparece para os alunos)</option>
+<option value="false">Inativa (oculta dos alunos)</option>
+</select>
 </label>
 </div>
 <div class="button-row">
-<button class="primary" type="submit">Salvar palavra</button>
+<button id="word-save-btn" class="primary" type="submit">Cadastrar palavra</button>
 <button id="cancel-edit" type="button" class="outline hidden">Cancelar edição</button>
 </div>
 </form>
-<p id="admin-message" class="muted">
-</p>
+<div id="admin-message" class="auth-alert hidden" role="alert" aria-live="polite"></div>
 </div>
 <div class="panel">
+<div class="panel-head">
+<div>
 <h2>Palavras cadastradas</h2>
-<div id="word-list" class="word-list">
+<p id="words-count-label" class="muted">0 palavras</p>
 </div>
 </div>
-<div class="panel">
-<h2>Alunos e progresso</h2>
-<div id="student-list" class="table-wrap">
+<div class="admin-toolbar words-toolbar">
+<input id="word-search" type="search" placeholder="Buscar palavra ou dica..." aria-label="Buscar palavra">
+<select id="word-level-filter" aria-label="Filtrar por nível">
+<option value="all">Todos os níveis</option>
+<option value="1">Nível 1</option>
+<option value="2">Nível 2</option>
+<option value="3">Nível 3</option>
+<option value="4">Nível 4</option>
+<option value="5">Nível 5</option>
+</select>
+<select id="word-status-filter" aria-label="Filtrar por situação">
+<option value="all">Todas</option>
+<option value="active">Ativas</option>
+<option value="inactive">Inativas</option>
+<option value="audio">Com áudio</option>
+</select>
+</div>
+<div id="word-list" class="word-list"></div>
+<div class="load-more-wrap">
+<button id="words-load-more" class="outline hidden" type="button">Mostrar mais palavras</button>
+</div>
 </div>
 </div>
 </div>
