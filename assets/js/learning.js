@@ -55,6 +55,19 @@ let learnedSet = new Set();
 let hasAnswered = false;
 let currentScreen = "levels"; // "levels" | "lesson" | "complete"
 let completedLevel = null;
+let pendingLevel = null;
+
+function requireAccountForLevel(level) {
+  if (!db || currentUser) return false;
+  pendingLevel = Number(level);
+  const meta = getLevelMeta(level);
+  window.dispatchEvent(
+    new CustomEvent("aprendeescrito:require-account", {
+      detail: { level: meta.level, levelName: `Nível ${meta.level} · ${meta.name}` },
+    }),
+  );
+  return true;
+}
 
 function saveProgress(progress) {
   writeLocalProgress(progress);
@@ -144,9 +157,13 @@ function renderLevelsScreen() {
   if (available.length) {
     const meta = getLevelMeta(preferredLevel);
     const stats = getLevelStats(meta.level);
-    continueBtn.textContent = stats.learnedCount > 0 && !stats.completed
-      ? `Continuar Nível ${meta.level} · ${meta.name} →`
-      : `Começar Nível ${meta.level} · ${meta.name} →`;
+    if (db && !currentUser) {
+      continueBtn.textContent = "Criar conta para começar →";
+    } else {
+      continueBtn.textContent = stats.learnedCount > 0 && !stats.completed
+        ? `Continuar Nível ${meta.level} · ${meta.name} →`
+        : `Começar Nível ${meta.level} · ${meta.name} →`;
+    }
     continueBtn.dataset.level = String(meta.level);
     continueBtn.classList.remove("hidden");
   } else {
@@ -156,11 +173,13 @@ function renderLevelsScreen() {
   $("#levels-grid").innerHTML = available
     .map((meta) => {
       const stats = getLevelStats(meta.level);
-      const actionText = stats.completed
-        ? "Revisar nível ✓"
-        : stats.learnedCount > 0
-          ? "Continuar →"
-          : "Começar →";
+      const actionText = db && !currentUser
+        ? "Criar conta e começar →"
+        : stats.completed
+          ? "Revisar nível ✓"
+          : stats.learnedCount > 0
+            ? "Continuar →"
+            : "Começar →";
       return `
       <button class="level-card ${meta.theme}" type="button" data-open-level="${meta.level}">
         <div class="level-card-content">
@@ -211,6 +230,7 @@ function findNextIndexInLevel(words, fromIndex) {
 }
 
 function startLevel(level, { fromBeginning = false, showScreen = true } = {}) {
+  if (requireAccountForLevel(level)) return;
   const words = getWordsForLevel(level);
   if (!words.length) return;
 
@@ -316,6 +336,13 @@ async function loadLessonWords() {
 
 async function restoreProgress() {
   const saved = readLocalProgress();
+  if (db && !currentUser) {
+    learnedSet = new Set();
+    renderLevelsScreen();
+    setScreen("levels");
+    return;
+  }
+
   learnedSet = new Set(Array.isArray(saved.learned) ? saved.learned : []);
 
   if (db && currentUser) {
@@ -353,8 +380,17 @@ async function restoreProgress() {
 
 export async function refreshLessons(user = null) {
   currentUser = user;
+  if (!currentUser && db && currentScreen !== "levels") {
+    currentScreen = "levels";
+  }
   allWords = await loadLessonWords();
   if (allWords.length) await restoreProgress();
+  if (currentUser && pendingLevel) {
+    const levelToOpen = pendingLevel;
+    pendingLevel = null;
+    document.querySelector('[data-view="learn"]')?.click();
+    startLevel(levelToOpen);
+  }
 }
 
 async function recordAnswer(isCorrect) {
@@ -532,6 +568,7 @@ $("#play-slow").addEventListener("click", () => speakCurrentWord(0.58));
 
 $("#answer-form").addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (requireAccountForLevel(currentLevel)) return;
   if (hasAnswered || !currentLevelWords.length) return;
 
   const word = currentLevelWords[wordIndex];

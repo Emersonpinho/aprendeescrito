@@ -428,6 +428,17 @@ $("#auth-button").addEventListener("click", async () => {
 
 setupPasswordToggles();
 
+window.addEventListener("aprendeescrito:require-account", (event) => {
+  const levelName = event.detail?.levelName || "este nível";
+  document.querySelector('[data-view="account"]')?.click();
+  setAuthMode("signup", { keepMessage: true });
+  showAuthMessage(
+    `Crie sua conta para começar o ${levelName} e salvar seu progresso! Se você já tem conta, clique em Entrar.`,
+    "info",
+  );
+  $("#display-name")?.focus();
+});
+
 export async function initializeAccount() {
   if (db) {
     const { data } = await db.auth.getSession();
