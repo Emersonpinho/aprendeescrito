@@ -32,6 +32,15 @@ aprendeescrito/
 5. Publique a pasta em uma hospedagem estática com HTTPS. A aplicação usa módulos JavaScript, então abra pelo servidor local ou pela hospedagem, não diretamente como `file://`.
 6. Cadastre sua conta no site. Em Authentication → Users, copie seu UUID e execute `update public.profiles set role='admin' where id='UUID_DA_CONTA';` no SQL Editor.
 
+### Confirmação de e-mail
+
+Em **Authentication → URL Configuration** no Supabase:
+
+- Defina **Site URL** como a URL real da aplicação (por exemplo, `http://localhost:5500/` durante o desenvolvimento ou `https://seu-dominio.com/` em produção).
+- Adicione essa mesma URL em **Redirect URLs**.
+- Para testar localmente, adicione também `http://localhost:5500/**` e, se a porta for outra, substitua-a pelas URLs que seu servidor usa.
+- Ao usar o navegador de confirmação em modo privado ou em outro dispositivo, abra o site novamente e use a senha cadastrada caso a conta ainda não apareça.
+
 ## Recursos
 
 - Em respostas incorretas, a comparação marca letras certas, letras em outra posição, letras ausentes e espaços faltando. A palavra só é revelada quando o aluno pede.

@@ -2,6 +2,13 @@
 export const SUPABASE_URL = "https://mylygnuivknmyilbuuxa.supabase.co";
 export const SUPABASE_ANON_KEY = "sb_publishable_q-s6eUZoyk9S7ph3ECxd7g_U9iqGXQ2";
 
+export function getAuthRedirectUrl() {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = "";
+  return url.toString();
+}
+
 const configured =
   SUPABASE_URL.includes(".supabase.co") &&
   !SUPABASE_URL.includes("SEU-PROJETO") &&

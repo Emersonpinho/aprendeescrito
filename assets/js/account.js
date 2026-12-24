@@ -1,4 +1,4 @@
-import { $, db, escapeHTML } from "./config.js";
+import { $, db, escapeHTML, getAuthRedirectUrl } from "./config.js";
 import { refreshLessons } from "./learning.js";
 import { loadAdminPanel } from "./admin.js";
 
@@ -322,6 +322,7 @@ async function handleAuthSubmit(event) {
         password: values.password,
         options: {
           data: { display_name: values.displayName },
+          emailRedirectTo: getAuthRedirectUrl(),
         },
       });
 
