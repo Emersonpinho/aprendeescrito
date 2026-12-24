@@ -418,7 +418,12 @@ async function recordAnswer(isCorrect) {
 }
 
 function normalizeAnswer(value) {
-  return value.trim().toLocaleLowerCase("pt-BR").normalize("NFC");
+  return value
+    .trim()
+    .toLocaleLowerCase("pt-BR")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .normalize("NFC");
 }
 
 function compareLetters(answer, guess) {

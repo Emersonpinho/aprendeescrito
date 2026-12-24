@@ -44,6 +44,7 @@ Em **Authentication → URL Configuration** no Supabase:
 ## Recursos
 
 - Em respostas incorretas, a comparação marca letras certas, letras em outra posição, letras ausentes e espaços faltando. A palavra só é revelada quando o aluno pede.
+- Na resposta escrita, letras maiúsculas/minúsculas e acentos são ignorados. Por exemplo, “avó” e “avo” são considerados corretos.
 - Sem credenciais, é possível praticar com 447 palavras significativas e com a melhor voz pt-BR disponível no aparelho; o progresso local fica no dispositivo. O seletor “Voz da leitura” permite trocar entre as vozes instaladas no navegador.
 - Com Supabase configurado, o aluno pode se cadastrar, entrar e sincronizar tentativas e palavras aprendidas.
 - Administradores podem criar, editar e excluir palavras, mudar níveis, enviar e ouvir arquivos de áudio e ver os totais dos alunos.
